@@ -1,0 +1,23 @@
+{
+  "domain": "ledble_telink",
+  "name": "LEDBLE Telink",
+  "bluetooth": [
+    {
+      "local_name": "LEDBLE*",
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@aarcosg"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters"
+  ],
+  "documentation": "https://github.com/aarcosg/ha-ledble-telink",
+  "integration_type": "device",
+  "iot_class": "assumed_state",
+  "issue_tracker": "https://github.com/aarcosg/ha-ledble-telink/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
