@@ -44,6 +44,7 @@ async def async_setup_entry(
 
 class LedBleTelinkLight(LedBleTelinkEntity, LightEntity, RestoreEntity):
     _attr_name = None
+    _attr_translation_key = "led"
     _attr_assumed_state = True
     _attr_color_mode = ColorMode.RGB
     _attr_supported_color_modes = {ColorMode.RGB}

@@ -24,7 +24,77 @@
     },
     "select": {
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "static_red": "Static red",
+          "static_blue": "Static blue",
+          "static_green": "Static green",
+          "static_cyan": "Static cyan",
+          "static_yellow": "Static yellow",
+          "static_purple": "Static purple",
+          "static_white": "Static white",
+          "jump_three_colors": "Three-colour jump",
+          "jump_seven_colors": "Seven-colour jump",
+          "fade_three_colors": "Three-colour gradient",
+          "fade_seven_colors": "Seven-colour gradient",
+          "fade_red": "Red gradient",
+          "fade_green": "Green gradient",
+          "fade_blue": "Blue gradient",
+          "fade_yellow": "Yellow gradient",
+          "fade_cyan": "Cyan gradient",
+          "fade_purple": "Purple gradient",
+          "fade_white": "White gradient",
+          "fade_red_green": "Red and green gradient",
+          "fade_red_blue": "Red and blue gradient",
+          "fade_green_blue": "Green and blue gradient",
+          "blink_seven_colors": "Seven-colour blink",
+          "blink_red": "Red blink",
+          "blink_green": "Green blink",
+          "blink_blue": "Blue blink",
+          "blink_yellow": "Yellow blink",
+          "blink_cyan": "Cyan blink",
+          "blink_purple": "Purple blink",
+          "blink_white": "White blink"
+        }
+      }
+    },
+    "light": {
+      "led": {
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "static_red": "Static red",
+              "static_blue": "Static blue",
+              "static_green": "Static green",
+              "static_cyan": "Static cyan",
+              "static_yellow": "Static yellow",
+              "static_purple": "Static purple",
+              "static_white": "Static white",
+              "jump_three_colors": "Three-colour jump",
+              "jump_seven_colors": "Seven-colour jump",
+              "fade_three_colors": "Three-colour gradient",
+              "fade_seven_colors": "Seven-colour gradient",
+              "fade_red": "Red gradient",
+              "fade_green": "Green gradient",
+              "fade_blue": "Blue gradient",
+              "fade_yellow": "Yellow gradient",
+              "fade_cyan": "Cyan gradient",
+              "fade_purple": "Purple gradient",
+              "fade_white": "White gradient",
+              "fade_red_green": "Red and green gradient",
+              "fade_red_blue": "Red and blue gradient",
+              "fade_green_blue": "Green and blue gradient",
+              "blink_seven_colors": "Seven-colour blink",
+              "blink_red": "Red blink",
+              "blink_green": "Green blink",
+              "blink_blue": "Blue blink",
+              "blink_yellow": "Yellow blink",
+              "blink_cyan": "Cyan blink",
+              "blink_purple": "Purple blink",
+              "blink_white": "White blink"
+            }
+          }
+        }
       }
     }
   },

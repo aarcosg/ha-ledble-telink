@@ -24,7 +24,77 @@
     },
     "select": {
       "mode": {
-        "name": "Modo"
+        "name": "Modo",
+        "state": {
+          "static_red": "Estático rojo",
+          "static_blue": "Estático azul",
+          "static_green": "Estático verde",
+          "static_cyan": "Estático cian",
+          "static_yellow": "Estático amarillo",
+          "static_purple": "Estático púrpura",
+          "static_white": "Estático blanco",
+          "jump_three_colors": "Transiciones tricolores",
+          "jump_seven_colors": "Rainbow salto",
+          "fade_three_colors": "Gradiente de tres colores",
+          "fade_seven_colors": "Gradiente de siete colores",
+          "fade_red": "Gradiente rojo",
+          "fade_green": "Gradiente verde",
+          "fade_blue": "Gradiente azul",
+          "fade_yellow": "Gradiente amarillo",
+          "fade_cyan": "Gradiente cian",
+          "fade_purple": "Gradiente púrpura",
+          "fade_white": "Gradiente blanco",
+          "fade_red_green": "Gradiente rojo y verde",
+          "fade_red_blue": "Gradiente rojo y azul",
+          "fade_green_blue": "Gradiente verde y azul",
+          "blink_seven_colors": "Parpadeo siete colores",
+          "blink_red": "Parpadeo rojo",
+          "blink_green": "Parpadeo verde",
+          "blink_blue": "Parpadeo azul",
+          "blink_yellow": "Parpadeo amarillo",
+          "blink_cyan": "Parpadeo cian",
+          "blink_purple": "Parpadeo púrpura",
+          "blink_white": "Parpadeo blanco"
+        }
+      }
+    },
+    "light": {
+      "led": {
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "static_red": "Estático rojo",
+              "static_blue": "Estático azul",
+              "static_green": "Estático verde",
+              "static_cyan": "Estático cian",
+              "static_yellow": "Estático amarillo",
+              "static_purple": "Estático púrpura",
+              "static_white": "Estático blanco",
+              "jump_three_colors": "Transiciones tricolores",
+              "jump_seven_colors": "Rainbow salto",
+              "fade_three_colors": "Gradiente de tres colores",
+              "fade_seven_colors": "Gradiente de siete colores",
+              "fade_red": "Gradiente rojo",
+              "fade_green": "Gradiente verde",
+              "fade_blue": "Gradiente azul",
+              "fade_yellow": "Gradiente amarillo",
+              "fade_cyan": "Gradiente cian",
+              "fade_purple": "Gradiente púrpura",
+              "fade_white": "Gradiente blanco",
+              "fade_red_green": "Gradiente rojo y verde",
+              "fade_red_blue": "Gradiente rojo y azul",
+              "fade_green_blue": "Gradiente verde y azul",
+              "blink_seven_colors": "Parpadeo siete colores",
+              "blink_red": "Parpadeo rojo",
+              "blink_green": "Parpadeo verde",
+              "blink_blue": "Parpadeo azul",
+              "blink_yellow": "Parpadeo amarillo",
+              "blink_cyan": "Parpadeo cian",
+              "blink_purple": "Parpadeo púrpura",
+              "blink_white": "Parpadeo blanco"
+            }
+          }
+        }
       }
     }
   },

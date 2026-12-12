@@ -7,7 +7,7 @@ Home Assistant's built-in **LED BLE** integration rejects these controllers as u
 ## Features
 
 - On/off, brightness and RGB colour.
-- The app's 29 built-in effects (static colours, gradients, jumps and blinks), with their names from the app's Spanish translation.
+- The app's 29 built-in effects (static colours, gradients, jumps and blinks), translated into English and Spanish.
 - Effect speed (0–100 %).
 - A **Mode** dropdown with the same effects, synced with the light.
 - A `ledble_telink.send_command` action to send raw hex frames, for experimenting with commands this integration does not cover yet.
