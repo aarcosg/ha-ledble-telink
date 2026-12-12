@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass
 import logging
 
 from bleak.backends.device import BLEDevice
@@ -14,9 +16,30 @@ from bleak_retry_connector import (
 
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DISCONNECT_DELAY, WRITE_UUID
+from .const import (
+    CMD_OFF,
+    CMD_ON,
+    DISCONNECT_DELAY,
+    EFFECTS,
+    WRITE_UUID,
+    cmd_brightness,
+    cmd_color,
+    cmd_effect,
+    cmd_speed,
+)
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class LedState:
+    """Assumed state: the controller never reports it back."""
+
+    is_on: bool = False
+    brightness: int = 255
+    rgb: tuple[int, int, int] = (255, 255, 255)
+    effect: str | None = None
+    speed: int = 50
 
 
 class LedBleTelink:
@@ -28,6 +51,8 @@ class LedBleTelink:
         self._client: BleakClientWithServiceCache | None = None
         self._lock = asyncio.Lock()
         self._idle_handle: asyncio.TimerHandle | None = None
+        self._listeners: list[Callable[[], None]] = []
+        self.state = LedState()
 
     @property
     def address(self) -> str:
@@ -36,6 +61,50 @@ class LedBleTelink:
     @callback
     def set_ble_device(self, ble_device: BLEDevice) -> None:
         self._ble_device = ble_device
+
+    @callback
+    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
+        self._listeners.append(listener)
+        return lambda: self._listeners.remove(listener)
+
+    @callback
+    def _notify(self) -> None:
+        for listener in list(self._listeners):
+            listener()
+
+    async def turn_on(
+        self,
+        brightness: int | None = None,
+        rgb: tuple[int, int, int] | None = None,
+        effect: str | None = None,
+    ) -> None:
+        commands = [CMD_ON]
+        if rgb is not None:
+            commands.append(cmd_color(*rgb))
+        if effect is not None:
+            commands.append(cmd_effect(EFFECTS[effect]))
+        if brightness is not None:
+            commands.append(cmd_brightness(round(brightness * 100 / 255)))
+        await self.send(*commands)
+        self.state.is_on = True
+        if rgb is not None:
+            self.state.rgb = rgb
+            self.state.effect = None
+        if effect is not None:
+            self.state.effect = effect
+        if brightness is not None:
+            self.state.brightness = brightness
+        self._notify()
+
+    async def turn_off(self) -> None:
+        await self.send(CMD_OFF)
+        self.state.is_on = False
+        self._notify()
+
+    async def set_speed(self, speed: int) -> None:
+        await self.send(cmd_speed(speed))
+        self.state.speed = speed
+        self._notify()
 
     async def send(self, *commands: bytes) -> None:
         """Write commands in order, reconnecting once if the link dropped."""

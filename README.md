@@ -9,6 +9,8 @@ Home Assistant's built-in **LED BLE** integration rejects these controllers as u
 - On/off, brightness and RGB colour.
 - The app's 29 built-in effects (static colours, gradients, jumps and blinks), with their names from the app's Spanish translation.
 - Effect speed (0–100 %).
+- A **Mode** dropdown with the same effects, synced with the light.
+- A `ledble_telink.send_command` action to send raw hex frames, for experimenting with commands this integration does not cover yet.
 - Connects on demand and drops the link after 30 s idle, so the phone app can still be used.
 
 The controller cannot report its state, so Home Assistant assumes it from the last command and restores it after a restart.

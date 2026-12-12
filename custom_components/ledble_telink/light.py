@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_EFFECT,
@@ -14,32 +16,17 @@ from homeassistant.components.light import (
 )
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv, entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import LedBleTelinkConfigEntry
-from .const import (
-    CMD_OFF,
-    CMD_ON,
-    DOMAIN,
-    EFFECTS,
-    cmd_brightness,
-    cmd_color,
-    cmd_effect,
-)
+from .const import EFFECTS
+from .entity import LedBleTelinkEntity
 
-
-def device_info(entry: LedBleTelinkConfigEntry) -> DeviceInfo:
-    address = entry.runtime_data.address
-    return DeviceInfo(
-        identifiers={(DOMAIN, address)},
-        connections={(dr.CONNECTION_BLUETOOTH, address)},
-        name=entry.title,
-        manufacturer="LEDBLE",
-        model="Telink FFE0",
-    )
+SERVICE_SEND_COMMAND = "send_command"
+ATTR_COMMAND = "command"
 
 
 async def async_setup_entry(
@@ -48,12 +35,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     async_add_entities([LedBleTelinkLight(entry)])
+    entity_platform.async_get_current_platform().async_register_entity_service(
+        SERVICE_SEND_COMMAND,
+        {vol.Required(ATTR_COMMAND): cv.string},
+        "async_send_command",
+    )
 
 
-class LedBleTelinkLight(LightEntity, RestoreEntity):
-    """The controller cannot report its state, so it is assumed and restored."""
-
-    _attr_has_entity_name = True
+class LedBleTelinkLight(LedBleTelinkEntity, LightEntity, RestoreEntity):
     _attr_name = None
     _attr_assumed_state = True
     _attr_color_mode = ColorMode.RGB
@@ -62,42 +51,53 @@ class LedBleTelinkLight(LightEntity, RestoreEntity):
     _attr_effect_list = list(EFFECTS)
 
     def __init__(self, entry: LedBleTelinkConfigEntry) -> None:
-        self._device = entry.runtime_data
-        self._attr_unique_id = self._device.address
-        self._attr_device_info = device_info(entry)
-        self._attr_is_on = False
-        self._attr_brightness = 255
-        self._attr_rgb_color = (255, 255, 255)
-        self._attr_effect = None
+        super().__init__(entry, None)
+
+    @property
+    def is_on(self) -> bool:
+        return self._device.state.is_on
+
+    @property
+    def brightness(self) -> int:
+        return self._device.state.brightness
+
+    @property
+    def rgb_color(self) -> tuple[int, int, int]:
+        return self._device.state.rgb
+
+    @property
+    def effect(self) -> str | None:
+        return self._device.state.effect
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         if (last := await self.async_get_last_state()) is None:
             return
-        self._attr_is_on = last.state == STATE_ON
-        self._attr_brightness = last.attributes.get(ATTR_BRIGHTNESS) or 255
+        state = self._device.state
+        state.is_on = last.state == STATE_ON
+        state.brightness = last.attributes.get(ATTR_BRIGHTNESS) or state.brightness
         if rgb := last.attributes.get(ATTR_RGB_COLOR):
-            self._attr_rgb_color = tuple(rgb)
+            state.rgb = tuple(rgb)
         if (effect := last.attributes.get(ATTR_EFFECT)) in EFFECTS:
-            self._attr_effect = effect
+            state.effect = effect
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        commands = [CMD_ON]
-        if ATTR_RGB_COLOR in kwargs:
-            self._attr_rgb_color = kwargs[ATTR_RGB_COLOR]
-            self._attr_effect = None
-            commands.append(cmd_color(*self._attr_rgb_color))
-        if ATTR_EFFECT in kwargs and kwargs[ATTR_EFFECT] in EFFECTS:
-            self._attr_effect = kwargs[ATTR_EFFECT]
-            commands.append(cmd_effect(EFFECTS[self._attr_effect]))
-        if ATTR_BRIGHTNESS in kwargs:
-            self._attr_brightness = kwargs[ATTR_BRIGHTNESS]
-            commands.append(cmd_brightness(round(self._attr_brightness * 100 / 255)))
-        await self._device.send(*commands)
-        self._attr_is_on = True
-        self.async_write_ha_state()
+        effect = kwargs.get(ATTR_EFFECT)
+        if effect is not None and effect not in EFFECTS:
+            raise ServiceValidationError(f"Unknown effect: {effect}")
+        await self._device.turn_on(
+            brightness=kwargs.get(ATTR_BRIGHTNESS),
+            rgb=kwargs.get(ATTR_RGB_COLOR),
+            effect=effect,
+        )
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._device.send(CMD_OFF)
-        self._attr_is_on = False
-        self.async_write_ha_state()
+        await self._device.turn_off()
+
+    async def async_send_command(self, command: str) -> None:
+        """Send raw bytes, e.g. "7e 04 04 01 00 ff ff 00 ef"."""
+        try:
+            payload = bytes.fromhex(command)
+        except ValueError as err:
+            raise ServiceValidationError(f"Not a hex string: {command}") from err
+        await self._device.send(payload)

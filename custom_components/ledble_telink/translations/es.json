@@ -2,13 +2,42 @@
   "config": {
     "flow_title": "{name}",
     "step": {
-      "user": { "data": { "address": "Dispositivo Bluetooth" } },
-      "bluetooth_confirm": { "description": "¿Quieres configurar {name}?" }
+      "user": {
+        "data": {
+          "address": "Dispositivo Bluetooth"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "¿Quieres configurar {name}?"
+      }
     },
     "abort": {
       "already_configured": "El dispositivo ya está configurado",
       "no_devices_found": "No se han encontrado controladores LEDBLE cerca"
     }
   },
-  "entity": { "number": { "effect_speed": { "name": "Velocidad del efecto" } } }
+  "entity": {
+    "number": {
+      "effect_speed": {
+        "name": "Velocidad del efecto"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Modo"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Enviar orden",
+      "description": "Envía una orden en crudo (bytes en hexadecimal) al controlador.",
+      "fields": {
+        "command": {
+          "name": "Orden",
+          "description": "Bytes en hexadecimal, por ejemplo 7e 04 04 01 00 ff ff 00 ef."
+        }
+      }
+    }
+  }
 }
